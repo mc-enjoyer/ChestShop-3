@@ -87,6 +87,16 @@ public class SellAllManager implements Listener {
         
         ChestShop.getBukkitLogger().info("Loaded " + sellableItems.size() + " sellable items for SELL ALL signs");
     }
+
+    /**
+     * Price per item from the SELL ALL list, or null when that material is not sold.
+     */
+    public static Double getSellPrice(Material material) {
+        if (material == null) {
+            return null;
+        }
+        return sellableItems.get(material);
+    }
     
     /**
      * Handle sign placement - detect SELL ALL signs

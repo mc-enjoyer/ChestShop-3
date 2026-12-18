@@ -176,4 +176,8 @@ public class Properties {
 
     @ConfigurationComment("How often to check SELL ALL signs for sellable items (in seconds)")
     public static int SELL_ALL_CHECK_INTERVAL = 30;
+
+    @PrecededBySpace
+    @ConfigurationComment("How often to pay queued mob spawner sales (in minutes). On shutdown the queue is saved and paid on the next startup.")
+    public static int IRON_GOLEM_SPAWNER_PAYOUT_MINUTES = 10;
 }

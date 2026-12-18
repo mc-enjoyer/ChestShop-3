@@ -89,6 +89,10 @@ public class ChestShop extends JavaPlugin {
         
         // Initialize SELL ALL storage system
         com.Acrobot.ChestShop.Utils.SellAllStorage.initialize();
+
+        // Remember who placed each mob spawner, and any unpaid iron golem sales
+        com.Acrobot.ChestShop.Utils.SpawnerOwnerStorage.initialize();
+        com.Acrobot.ChestShop.Listeners.IronGolemSpawnerListener.loadPayments();
         
         // Load all saved signs on startup
         loadSavedSigns();
@@ -136,6 +140,9 @@ public class ChestShop extends JavaPlugin {
         
         // Start SELL ALL checking task
         com.Acrobot.ChestShop.Listeners.SellAllManager.startTask();
+
+        // Pay queued iron golem spawner sales on an interval
+        com.Acrobot.ChestShop.Listeners.IronGolemSpawnerListener.startTask();
     }
 
     public static File loadFile(String string) {
@@ -173,6 +180,9 @@ public class ChestShop extends JavaPlugin {
     }
 
     public void onDisable() {
+        // Save queued iron golem sales. They are paid on the next startup.
+        com.Acrobot.ChestShop.Listeners.IronGolemSpawnerListener.shutdown();
+
         getServer().getScheduler().cancelTasks(this);
         
         // Stop stock color update task
@@ -216,6 +226,7 @@ public class ChestShop extends JavaPlugin {
         registerEvent(new com.Acrobot.ChestShop.Listeners.SignStorageListener());
         registerEvent(new com.Acrobot.ChestShop.Listeners.StockColorListener());
         registerEvent(new com.Acrobot.ChestShop.Listeners.SellAllManager());
+        registerEvent(new com.Acrobot.ChestShop.Listeners.IronGolemSpawnerListener());
 
         if (!Properties.TURN_OFF_HOPPER_PROTECTION) {
             registerEvent(new ItemMoveListener());

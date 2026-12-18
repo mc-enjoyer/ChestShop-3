@@ -98,6 +98,8 @@ public class Dependencies {
             case OddItem:
                 MaterialUtil.Odd.initialize();
                 break;
+            case IslandWorld:
+                break;
         }
 
         if (listener != null) {
@@ -118,5 +120,6 @@ public class Dependencies {
         OddItem,
 
         WorldGuard,
+        IslandWorld,
     }
 }
