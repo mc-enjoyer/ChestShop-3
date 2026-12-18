@@ -83,7 +83,8 @@ public class SpawnerOwnerStorage {
 
         rebuildCounts();
         ChestShop.getBukkitLogger().info("Loaded " + spawners.size() + " mob spawner owners");
-        scheduleVerify(1L, true);
+        ChestShop.getBukkitLogger().info("Spawner owner check will start in 30 seconds");
+        scheduleVerify(30L * 20L, true);
     }
 
     /**
@@ -337,12 +338,17 @@ public class SpawnerOwnerStorage {
     }
 
     private static String readSpawnerType(Block block) {
-        BlockState state = block.getState();
-        if (!(state instanceof CreatureSpawner)) {
+        try {
+            BlockState state = block.getState();
+            if (!(state instanceof CreatureSpawner)) {
+                return null;
+            }
+            EntityType type = ((CreatureSpawner) state).getSpawnedType();
+            return type == null ? null : type.name();
+        } catch (NullPointerException ex) {
+            // The chunk can report a spawner block before its tile entity exists.
             return null;
         }
-        EntityType type = ((CreatureSpawner) state).getSpawnedType();
-        return type == null ? null : type.name();
     }
 
     private static void save() {
