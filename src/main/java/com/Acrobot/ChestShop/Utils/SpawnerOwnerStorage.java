@@ -36,6 +36,7 @@ public class SpawnerOwnerStorage {
     private static File storageFile;
     private static int verifyTaskId = -1;
     private static boolean verifyAgain = false;
+    private static boolean saveScheduled = false;
 
     private SpawnerOwnerStorage() {
     }
@@ -244,7 +245,7 @@ public class SpawnerOwnerStorage {
                 location.getBlockY(), location.getBlockZ(), ownerName, typeName);
         spawners.put(key, record);
         adjustCount(ownerName, typeName, 1);
-        save();
+        scheduleSave();
     }
 
     /**
@@ -261,7 +262,7 @@ public class SpawnerOwnerStorage {
         adjustCount(record.owner, record.type, -1);
         record.type = type.name();
         adjustCount(record.owner, record.type, 1);
-        save();
+        scheduleSave();
         return true;
     }
 
@@ -274,6 +275,31 @@ public class SpawnerOwnerStorage {
             return;
         }
         adjustCount(removed.owner, removed.type, -1);
+        scheduleSave();
+    }
+
+    /**
+     * Write the owner file once, a second after the latest change, instead of once per placed spawner.
+     */
+    private static void scheduleSave() {
+        if (saveScheduled || ChestShop.getPlugin() == null) {
+            return;
+        }
+        saveScheduled = true;
+        ChestShop.getBukkitServer().getScheduler().runTaskLater(ChestShop.getPlugin(), new Runnable() {
+            @Override
+            public void run() {
+                saveScheduled = false;
+                save();
+            }
+        }, 20L);
+    }
+
+    /**
+     * Write any ownership changes that have not reached disk yet.
+     */
+    public static void flush() {
+        saveScheduled = false;
         save();
     }
 

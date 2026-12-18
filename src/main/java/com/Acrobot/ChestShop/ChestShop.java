@@ -180,7 +180,8 @@ public class ChestShop extends JavaPlugin {
     }
 
     public void onDisable() {
-        // Save queued iron golem sales. They are paid on the next startup.
+        // Save queued spawner sales and any spawner owners changed since the last write.
+        com.Acrobot.ChestShop.Utils.SpawnerOwnerStorage.flush();
         com.Acrobot.ChestShop.Listeners.IronGolemSpawnerListener.shutdown();
 
         getServer().getScheduler().cancelTasks(this);
